@@ -1,0 +1,182 @@
+.sidebar {
+  width: 350px;
+  background-color: var(--bg-base);
+  border-right: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  height: 100%;
+}
+
+/* Área de Busca */
+.sidebar-search-container {
+  padding: 20px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.sidebar-title {
+  color: var(--text-primary);
+  font-size: 1.25rem;
+  font-weight: 800;
+  margin-bottom: 16px;
+}
+
+.search-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-icon {
+  position: absolute;
+  left: 12px;
+  color: var(--text-secondary);
+}
+
+.search-input {
+  width: 100%;
+  padding: 10px 10px 10px 38px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.search-input:focus {
+  border-color: var(--accent-blue);
+}
+
+.search-input::placeholder {
+  color: var(--text-secondary);
+}
+
+/* Lista */
+.list-container {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 0;
+}
+
+.section-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin: 8px 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.empty-text {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  margin: 12px 20px;
+}
+
+/* Cards de Usuário/Chat */
+.user-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 20px;
+  transition: background-color 0.2s;
+  border-left: 3px solid transparent; /* Para o detalhe de chat ativo */
+}
+
+.user-card.clickable {
+  cursor: pointer;
+}
+
+.user-card:hover {
+  background-color: var(--bg-surface-hover);
+}
+
+.user-card.active {
+  background-color: rgba(59, 130, 246, 0.1);
+  border-left-color: var(--accent-blue);
+}
+
+/* Informações do Perfil na Lista */
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar-small {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: var(--bg-surface-hover);
+  color: var(--accent-blue);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-weight: bold;
+  font-size: 1.1rem;
+}
+
+.user-details {
+  display: flex;
+  flex-direction: column;
+}
+
+.user-name {
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+/* Status Online/Offline */
+.status-text {
+  font-size: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.status-text.online { color: var(--success); }
+.status-text.offline { color: var(--text-secondary); }
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.status-dot.online { background-color: var(--success); }
+.status-dot.offline { background-color: var(--text-secondary); }
+
+/* Botão Conversar */
+.chat-btn {
+  padding: 6px 12px;
+  background-color: var(--accent-blue);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 600;
+  transition: background-color 0.2s;
+}
+
+.chat-btn:hover {
+  background-color: var(--accent-blue-hover);
+}
+
+/* =========================================
+   RESPONSIVIDADE (CELULAR)
+   ========================================= */
+@media (max-width: 768px) {
+  /* No celular, a sidebar ocupa 100% da tela */
+  .sidebar {
+    width: 100%;
+  }
+
+  /* Se um chat estiver aberto, a sidebar SOME! */
+  .sidebar.hidden-on-mobile {
+    display: none;
+  }
+}

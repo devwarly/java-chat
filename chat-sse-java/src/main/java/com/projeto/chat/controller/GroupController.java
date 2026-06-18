@@ -1,0 +1,56 @@
+package com.projeto.chat.controller;
+
+import com.projeto.chat.dto.CreateGroupRequestDTO;
+import com.projeto.chat.dto.GroupMemberDTO;
+import com.projeto.chat.dto.GroupResponseDTO;
+import com.projeto.chat.dto.InviteRequestDTO;
+import com.projeto.chat.service.GroupService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/api/groups")
+@RequiredArgsConstructor
+public class GroupController {
+
+    private final GroupService groupService;
+
+    @PostMapping
+    public ResponseEntity<GroupResponseDTO> createGroup(@RequestBody CreateGroupRequestDTO createGroupRequestDTO) {
+        GroupResponseDTO newGroup = groupService.createGroup(createGroupRequestDTO.name());
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(newGroup);
+    }
+
+    @PostMapping("/join/{code}")
+    public ResponseEntity<Void> enterCode(@PathVariable String code) {
+        groupService.enterToCode(code);
+
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/{groupId}/invites")
+    public ResponseEntity<Void> senId(@PathVariable UUID groupId, @RequestBody InviteRequestDTO inviteRequestDTO) {
+        groupService.sendInvite(groupId, inviteRequestDTO.friendId());
+
+        return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/{groupId}/members")
+    public ResponseEntity<List<GroupMemberDTO>> getMembers(@PathVariable UUID groupId) {
+        List<GroupMemberDTO> members = groupService.getGroupMembers(groupId);
+
+        return ResponseEntity.ok(members);
+    }
+
+    @PostMapping("/invites/{inviteId}/accept")
+    public ResponseEntity<Void> acceptInvite(@PathVariable UUID inviteId) {
+        groupService.acceptInvite(inviteId);
+        return ResponseEntity.ok().build();
+    }
+}

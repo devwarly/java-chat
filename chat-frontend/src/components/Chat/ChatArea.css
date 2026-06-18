@@ -1,0 +1,253 @@
+.chat-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--bg-base);
+    /* Fundo Escuro */
+    height: 100%;
+}
+
+/* =========================================
+   CABEÇALHO DO CHAT
+   ========================================= */
+.chat-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 24px;
+    background-color: var(--bg-surface);
+    border-bottom: 1px solid var(--border-color);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    z-index: 10;
+}
+
+.back-btn {
+    display: none;
+    /* Escondido no PC */
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 50%;
+    transition: background 0.2s;
+    margin-left: -12px;
+}
+
+.back-btn:hover {
+    background-color: var(--bg-surface-hover);
+    color: var(--text-primary);
+}
+
+.chat-header-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.chat-header-details h4 {
+    color: var(--text-primary);
+    margin: 0 0 2px 0;
+    font-size: 1rem;
+}
+
+/* =========================================
+   ÁREA DE MENSAGENS (BALÕES)
+   ========================================= */
+.messages-container {
+    flex: 1;
+    padding: 24px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    /* Uma imagem de fundo sutil (estilo whatsapp) ficaria bem aqui futuramente */
+}
+
+.message-wrapper {
+    display: flex;
+    width: 100%;
+}
+
+/* Alinhamento: Minhas mensagens na direita, as dos outros na esquerda */
+.message-wrapper.sent {
+    justify-content: flex-end;
+}
+
+.message-wrapper.received {
+    justify-content: flex-start;
+}
+
+.message-bubble {
+    padding: 10px 14px;
+    border-radius: 12px;
+    max-width: 75%;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+    position: relative;
+    word-wrap: break-word;
+}
+
+/* Cores dos Balões */
+.message-wrapper.sent .message-bubble {
+    background-color: var(--accent-blue);
+    color: #ffffff;
+    border-bottom-right-radius: 4px;
+    /* Detalhe do cantinho afiado */
+}
+
+.message-wrapper.received .message-bubble {
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-bottom-left-radius: 4px;
+}
+
+.sender-name {
+    font-size: 0.75rem;
+    color: var(--accent-blue);
+    margin-bottom: 4px;
+    display: block;
+}
+
+/* Em mensagens enviadas por mim, não preciso ver meu nome */
+.message-wrapper.sent .sender-name {
+    display: none;
+}
+
+.message-text {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.4;
+}
+
+/* Mensagens de estado vazio */
+.no-messages {
+    text-align: center;
+    color: var(--text-secondary);
+    margin-top: 20px;
+    font-size: 0.9rem;
+}
+
+/* =========================================
+   ÁREA DE DIGITAÇÃO (INPUT)
+   ========================================= */
+.input-area {
+    padding: 16px 24px;
+    background-color: var(--bg-surface);
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.message-input {
+    flex: 1;
+    padding: 14px 20px;
+    border-radius: 24px;
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-base);
+    color: var(--text-primary);
+    outline: none;
+    font-size: 0.95rem;
+    transition: border-color 0.2s;
+}
+
+.message-input:focus {
+    border-color: var(--accent-blue);
+}
+
+.send-btn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 48px;
+    height: 48px;
+    background-color: var(--accent-blue);
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.send-btn:hover:not(:disabled) {
+    background-color: var(--accent-blue-hover);
+    transform: scale(1.05);
+}
+
+.send-btn:disabled {
+    background-color: var(--bg-surface-hover);
+    color: var(--text-secondary);
+    cursor: not-allowed;
+}
+
+/* Estado de Tela Vazia (Quando não clicou em ninguém) */
+.empty-chat {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: var(--bg-base);
+}
+
+.empty-chat-content {
+    text-align: center;
+    color: var(--text-secondary);
+}
+
+.empty-icon {
+    color: var(--border-color);
+    margin-bottom: 16px;
+}
+
+/* =========================================
+   RESPONSIVIDADE (CELULAR)
+   ========================================= */
+@media (max-width: 768px) {
+
+    /* Mostra o botão de voltar no celular */
+    .back-btn {
+        display: flex;
+    }
+
+    /* Ajustes de padding para telas menores */
+    .chat-header,
+    .input-area {
+        padding: 12px 16px;
+    }
+
+    .messages-container {
+        padding: 16px;
+    }
+
+    .message-bubble {
+        max-width: 85%;
+        /* Ocupa mais espaço no celular */
+    }
+
+    /* Esconde a tela de "chat vazio" no celular, pois lá a lista de contatos 
+     deve ocupar 100% da tela quando não houver chat selecionado */
+    .empty-chat.hidden-on-mobile {
+        display: none;
+    }
+}
+
+@media (max-width: 768px) {
+  .back-btn {
+    display: flex !important; /* Força aparecer apenas no mobile */
+    margin-right: 10px;
+  }
+  
+  /* Esconde o ChatArea quando não houver chat aberto no celular */
+  .chat-area:not(.active-chat) {
+     display: none;
+  }
+}
+
+.back-btn {
+  display: none; /* Escondido por padrão (Desktop) */
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  cursor: pointer;
+}

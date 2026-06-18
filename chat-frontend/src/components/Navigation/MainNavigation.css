@@ -1,0 +1,233 @@
+/* =========================================
+   MOBILE TOPBAR (Escondido no PC)
+   ========================================= */
+.mobile-topbar {
+  display: none; /* Escondido por padrão */
+  align-items: center;
+  gap: 16px;
+  height: 60px;
+  padding: 0 16px;
+  background-color: var(--bg-surface);
+  border-bottom: 1px solid var(--border-color);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  color: var(--text-primary);
+  z-index: 40;
+}
+
+.hamburger-btn {
+  background: none;
+  border: none;
+  color: var(--text-primary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  padding: 4px;
+}
+
+.mobile-brand {
+  font-size: 1.25rem;
+  font-weight: 800;
+  margin: 0;
+  color: var(--accent-blue);
+}
+
+/* =========================================
+   NAVEGAÇÃO LATERAL (PC)
+   ========================================= */
+.main-navigation {
+  width: 240px;
+  height: 100vh;
+  background-color: var(--bg-surface);
+  border-right: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.3s ease;
+  flex-shrink: 0;
+  z-index: 50;
+}
+
+/* Logo no PC */
+.nav-brand-desktop {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 24px 20px;
+  color: var(--text-primary);
+}
+
+.nav-brand-desktop .brand-icon {
+  width: 24px;
+  height: 24px;
+  color: var(--accent-blue);
+}
+
+.nav-brand-desktop h2 {
+  font-size: 1.25rem;
+  font-weight: 800;
+  margin: 0;
+}
+
+/* Perfil Estilo SaaS Centralizado */
+.nav-profile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+  border-bottom: 1px solid var(--border-color);
+  margin-bottom: 16px;
+}
+
+.profile-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent-blue), #60A5FA);
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 1.5rem;
+  font-weight: bold;
+  margin-bottom: 12px;
+  box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3);
+}
+
+.profile-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.profile-name svg {
+  color: var(--text-secondary);
+}
+
+/* Links */
+.nav-links {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 12px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.nav-item:hover {
+  background-color: var(--bg-surface-hover);
+  color: var(--text-primary);
+}
+
+/* O Destaque da Aba Ativa (Com Bordinha azul) */
+.nav-item.active {
+  background-color: rgba(59, 130, 246, 0.1);
+  color: var(--accent-blue);
+  font-weight: 600;
+}
+
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: -12px; /* Grudado na borda esquerda do menu */
+  top: 10%;
+  height: 80%;
+  width: 4px;
+  background-color: var(--accent-blue);
+  border-radius: 0 4px 4px 0;
+}
+
+/* Botão de Fechar e Overlay (Mobile) */
+.close-mobile-btn { display: none; }
+.mobile-overlay { display: none; }
+
+/* Rodapé */
+.nav-footer {
+  padding: 16px;
+  border-top: 1px solid var(--border-color);
+}
+
+.nav-logout-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 16px;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.nav-logout-btn:hover {
+  background-color: rgba(239, 68, 68, 0.1);
+  color: var(--danger);
+}
+
+/* =========================================
+   RESPONSIVIDADE (CELULAR)
+   ========================================= */
+@media (max-width: 768px) {
+  .mobile-topbar {
+    display: flex; /* Mostra o Header com Hamburger */
+  }
+
+  .main-navigation {
+    position: fixed;
+    top: 0;
+    left: 0;
+    transform: translateX(-100%); /* Esconde fora da tela */
+    box-shadow: 4px 0 15px rgba(0,0,0,0.5);
+  }
+
+  .main-navigation.open {
+    transform: translateX(0); /* Desliza pra dentro */
+  }
+
+  .close-mobile-btn {
+    display: block;
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+
+  .mobile-overlay {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0,0,0,0.5);
+    z-index: 45;
+  }
+
+  .nav-brand-desktop {
+    display: none; /* Esconde a logo grande no menu mobile */
+  }
+}
