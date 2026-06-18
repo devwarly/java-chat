@@ -1,5 +1,5 @@
-import { ConversasList } from './ConversasList';
-import { GroupsList } from './GroupsList/GroupsList';
+import { ConversasList } from '../ConversasList/ConversasList';
+import { GroupsList } from '../GroupsList/GroupsList';
 import './Sidebar.css';
 
 interface SidebarProps {

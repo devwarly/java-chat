@@ -84,19 +84,21 @@ public class GroupService {
         chatParticipantRepository.save(chatParticipant);
     }
 
-    public void sendInvite(UUID groupId, UUID friendId){
+    public void sendInvite(UUID chatId, UUID friendId){
         User me = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
 
-        Group group = groupRepository.findById(groupId)
-                .orElseThrow(() -> new IllegalArgumentException("Grupo não encontrado"));
+        // 1. MUDANÇA AQUI: Busca o grupo usando o ID do Chat
+        Group group = groupRepository.findByChatId(chatId)
+                .orElseThrow(() -> new IllegalArgumentException("Grupo não encontrado para este chat"));
+
         User friend = userRepository.findById(friendId)
                 .orElseThrow(() -> new IllegalArgumentException("Usuário de destino não encontrado"));
 
-        UUID chatId = group.getChat().getId();
+        // 2. Não precisa mais pegar o UUID chatId = group.getChat().getId() porque já o recebemos no parâmetro!
 
         boolean senderInGroup = chatParticipantRepository.existsByChatIdAndUserId(chatId, me.getId());
         if (!senderInGroup){
-            throw  new IllegalArgumentException("Você não tem permissão para covidar um novo usuário");
+            throw  new IllegalArgumentException("Você não tem permissão para convidar um novo usuário");
         }
 
         boolean friendInGroup = chatParticipantRepository.existsByChatIdAndUserId(chatId, friendId);
@@ -105,14 +107,14 @@ public class GroupService {
         }
 
         boolean convitePendente = groupInviteRepository.existsByGroupIdAndUserSenderIdAndUserReceiverIdAndStatus(
-                groupId,
+                group.getId(),
                 me.getId(),
                 friendId,
                 InviteStatus.PENDING
         );
 
         if  (convitePendente){
-            throw new IllegalArgumentException("Um convite já foi envidado para esse usuário.");
+            throw new IllegalArgumentException("Um convite já foi enviado para esse usuário.");
         }
 
         GroupInvite groupInvite = new GroupInvite();

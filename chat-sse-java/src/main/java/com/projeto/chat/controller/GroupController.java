@@ -34,9 +34,10 @@ public class GroupController {
         return ResponseEntity.ok().build();
     }
 
-    @PostMapping("/{groupId}/invites")
-    public ResponseEntity<Void> senId(@PathVariable UUID groupId, @RequestBody InviteRequestDTO inviteRequestDTO) {
-        groupService.sendInvite(groupId, inviteRequestDTO.friendId());
+    @PostMapping("/{chatId}/invites")
+    public ResponseEntity<Void> sendInvite(@PathVariable UUID chatId, @RequestBody InviteRequestDTO inviteRequestDTO) {
+        // Agora repassamos o chatId para o Service
+        groupService.sendInvite(chatId, inviteRequestDTO.friendId());
 
         return ResponseEntity.ok().build();
     }

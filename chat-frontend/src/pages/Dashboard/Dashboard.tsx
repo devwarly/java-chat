@@ -90,10 +90,17 @@ export function Dashboard() {
                 onopen(res) {
                     if (res.ok && res.status === 200) {
                         console.log("🔥 SSE Conectado com Sucesso!");
+                        return Promise.resolve();
+                    } else if (res.status === 403 || res.status === 401) {
+                        // Se o token expirou ou o banco resetou, desloga na hora!
+                        console.error("Falha de Autenticação (403/401). Deslogando...");
+                        localStorage.removeItem('token');
+                        window.location.href = '/login';
+                        throw new Error("Não autorizado");
                     } else {
                         console.error("Falha ao conectar SSE", res.status);
+                        throw new Error(`Erro na conexão: ${res.status}`);
                     }
-                    return Promise.resolve();
                 },
                 onmessage(ev) {
                     console.log("📩 EVENTO SSE RECEBIDO:", ev);
@@ -107,10 +114,8 @@ export function Dashboard() {
                 },
                 onerror(err) {
                     console.error("Erro na conexão SSE:", err);
-                    if (err.status === 403) {
-                        localStorage.removeItem('token');
-                        window.location.href = '/login';
-                    }
+                    // Lança o erro para a biblioteca tentar reconectar se for erro de rede normal
+                    throw err; 
                 }
             });
         };

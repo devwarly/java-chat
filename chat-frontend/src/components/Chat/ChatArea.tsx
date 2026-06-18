@@ -17,15 +17,15 @@ export function ChatArea({ token, activeChat, messages, currentChatId, onBack, c
     const [inviteUserId, setInviteUserId] = useState('');
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
-    // Rola para baixo automaticamente
+    // Rola a tela para baixo automaticamente sempre que o array de mensagens mudar
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [messages, currentChatId]);
 
-    // Verifica membros para saber se é grupo
+    // Verifica participantes do chat atual para exibir (ou não) as opções de grupo
     useEffect(() => {
         if (!currentChatId) return;
-        setShowGroupDetails(false); 
+        setShowGroupDetails(false); // Fecha o painel caso o usuário mude de conversa
         
         const fetchMembers = async () => {
             const cleanId = currentChatId.replace(/^"|"$/g, '').replace(/["']/g, '');
@@ -46,12 +46,15 @@ export function ChatArea({ token, activeChat, messages, currentChatId, onBack, c
         fetchMembers();
     }, [currentChatId, token]);
 
+    // Dispara a nova mensagem para a API
     const sendMessage = async () => {
         if (!newMessage.trim() || !currentChatId) return;
+        
         const cleanId = currentChatId.replace(/^"|"$/g, '').replace(/["']/g, '');
-
         const messageToSend = newMessage;
-        setNewMessage(''); // Limpa o input instantaneamente para dar sensação de agilidade
+        
+        // Limpa o input imediatamente para resposta visual rápida
+        setNewMessage(''); 
 
         try {
             await fetch(`http://localhost:8080/api/chat/${cleanId}/messages`, {
@@ -67,6 +70,7 @@ export function ChatArea({ token, activeChat, messages, currentChatId, onBack, c
         }
     };
 
+    // Dispara convite para outro usuário (caso seja um grupo)
     const handleSendInvite = async () => {
         if (!inviteUserId.trim() || !currentChatId) return;
         const cleanId = currentChatId.replace(/^"|"$/g, '').replace(/["']/g, '');
@@ -83,15 +87,16 @@ export function ChatArea({ token, activeChat, messages, currentChatId, onBack, c
 
             if (response.ok) {
                 alert("Convite enviado com sucesso!");
-                setInviteUserId('');
+                setInviteUserId(''); // Limpa o input
             } else {
-                alert("Falha ao enviar convite.");
+                alert("Falha ao enviar convite. Verifique as permissões ou o ID.");
             }
         } catch (error) {
             console.error("Erro ao enviar convite", error);
         }
     };
 
+    // Tela de descanso quando nada está selecionado
     if (!currentChatId) {
         return (
             <div className="empty-chat hidden-on-mobile">
@@ -107,7 +112,9 @@ export function ChatArea({ token, activeChat, messages, currentChatId, onBack, c
 
     return (
         <div className="chat-area" style={{ position: 'relative' }}>
+            {/* CABEÇALHO SUPERIOR */}
             <div className="chat-header">
+                {/* Botão voltar (visível apenas via CSS no Mobile) */}
                 <button className="back-btn" onClick={onBack} aria-label="Voltar">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <line x1="19" y1="12" x2="5" y2="12"></line>
@@ -117,6 +124,7 @@ export function ChatArea({ token, activeChat, messages, currentChatId, onBack, c
 
                 <div className="chat-header-info">
                     <div className="avatar-small">
+                        {/* Fallback de avatar (primeira letra ou 'U') */}
                         {activeChat?.name ? activeChat.name.charAt(0).toUpperCase() : 'U'}
                     </div>
                     <div className="chat-header-details">
@@ -125,40 +133,63 @@ export function ChatArea({ token, activeChat, messages, currentChatId, onBack, c
                     </div>
                 </div>
 
-                {groupMembers.length > 2 && (
+                {/* Ícone de opções de Grupo. Condição: Chat precisar ter flag isGroup OR ter mais de 2 membros mapeados */}
+                {(activeChat?.isGroup || groupMembers.length > 2) && (
                     <button 
                         onClick={() => setShowGroupDetails(!showGroupDetails)} 
                         style={{ marginLeft: 'auto', background: 'none', border: 'none', color: 'var(--text-primary)', cursor: 'pointer' }}
                     >
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="16" x2="12" y2="12"></line>
+                            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                        </svg>
                     </button>
                 )}
             </div>
 
+            {/* PAINEL DE DETALHES DO GRUPO (Flutuante) */}
             {showGroupDetails && (
-                <div style={{ position: 'absolute', top: '70px', right: '20px', background: 'var(--bg-surface)', padding: '15px', borderRadius: '8px', zIndex: 10, border: '1px solid var(--border-color)', width: '250px' }}>
+                <div style={{ position: 'absolute', top: '70px', right: '20px', background: 'var(--bg-surface)', padding: '15px', borderRadius: '8px', zIndex: 10, border: '1px solid var(--border-color)', width: '250px', boxShadow: '0 4px 6px rgba(0,0,0,0.3)' }}>
+                    
+                    {/* Código de Convite (Vem da API getMyChats através da prop activeChat) */}
+                    {activeChat?.inviteCode && (
+                        <div style={{ marginBottom: '15px', padding: '10px', backgroundColor: 'var(--bg-base)', borderRadius: '6px', textAlign: 'center' }}>
+                            <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>CÓDIGO DE CONVITE</span>
+                            <h3 style={{ margin: '5px 0 0 0', letterSpacing: '2px', color: 'var(--accent-blue)' }}>
+                                {activeChat.inviteCode}
+                            </h3>
+                        </div>
+                    )}
+                    
+                    {/* Lista de Membros da API participants */}
                     <h4 style={{ marginBottom: '10px' }}>Membros do Grupo</h4>
                     <ul style={{ listStyle: 'none', padding: 0, marginBottom: '15px', maxHeight: '150px', overflowY: 'auto' }}>
                         {groupMembers.map(m => (
                             <li key={m.id} style={{ fontSize: '14px', padding: '5px 0', borderBottom: '1px solid var(--border-color)' }}>
-                                {m.username} ({m.role})
+                                {m.username} <span style={{ color: 'var(--text-secondary)', fontSize: '12px' }}>({m.role})</span>
                             </li>
                         ))}
                     </ul>
+
+                    {/* Formulário de Envio de Convite */}
                     <h4 style={{ marginBottom: '10px', fontSize: '14px' }}>Convidar Usuário (ID)</h4>
                     <div style={{ display: 'flex', gap: '5px' }}>
                         <input 
                             type="text" 
                             placeholder="ID do amigo" 
-                            style={{ width: '100%', padding: '5px', borderRadius: '4px', border: '1px solid var(--border-color)', background: 'var(--bg-base)', color: 'white' }}
+                            style={{ width: '100%', padding: '5px', borderRadius: '4px', border: '1px solid var(--border-color)', background: 'var(--bg-base)', color: 'white', outline: 'none' }}
                             value={inviteUserId}
                             onChange={(e) => setInviteUserId(e.target.value)}
                         />
-                        <button onClick={handleSendInvite} style={{ padding: '5px 10px', background: 'var(--accent-blue)', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>Add</button>
+                        <button onClick={handleSendInvite} style={{ padding: '5px 10px', background: 'var(--accent-blue)', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>
+                            Add
+                        </button>
                     </div>
                 </div>
             )}
 
+            {/* LISTA E EXIBIÇÃO DAS MENSAGENS */}
             <div className="messages-container">
                 {messages.length === 0 && (
                     <div className="no-messages">
@@ -167,29 +198,30 @@ export function ChatArea({ token, activeChat, messages, currentChatId, onBack, c
                 )}
 
                 {messages.map((msg, index) => {
-                    // BLINDAGEM TOTAL DO REMETENTE:
-                    // Procura em todas as chaves possíveis que o seu MessageResponseDTO do Java possa ter gerado
+                    // BLINDAGEM TOTAL DO REMETENTE: Procura em todas as chaves possíveis geradas pelo Backend ou SSE
                     const msgSender = msg.sender || msg.remetente || msg.username || msg.senderUsername || '';
                     
-                    // BLINDAGEM TOTAL DO CONTEÚDO:
+                    // BLINDAGEM TOTAL DO CONTEÚDO
                     const msgContent = msg.content || msg.texto || msg.message || '';
                     
-                    // COMPARAÇÃO SEGURA: Ignora maiúsculas/minúsculas e espaços em branco
+                    // COMPARAÇÃO SEGURA: Ignora diferenças de formatação entre dados do BD e dados JWT
                     const isMe = msgSender.trim().toLowerCase() === currentUser.trim().toLowerCase();
 
                     return (
                         <div key={index} className={`message-wrapper ${isMe ? 'sent' : 'received'}`}>
                             <div className="message-bubble">
-                                {/* Só renderiza o nome se NÃO for você e se o nome não for vazio */}
+                                {/* Exibe o nome do remetente APENAS se a mensagem for dos outros */}
                                 {!isMe && msgSender && <strong className="sender-name">{msgSender}</strong>}
                                 <p className="message-text">{msgContent}</p>
                             </div>
                         </div>
                     );
                 })}
+                {/* Ancora invisível para forçar a rolagem ao final da tela */}
                 <div ref={messagesEndRef} />
             </div>
 
+            {/* INPUT DE DIGITAÇÃO DE MENSAGENS */}
             <div className="input-area">
                 <input
                     type="text"
