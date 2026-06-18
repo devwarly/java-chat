@@ -6,48 +6,92 @@ interface ChatAreaProps {
     activeChat: any;
     messages: any[];
     currentChatId: string | null;
-    onBack: () => void; // Prop para voltar no celular
-    currentUser: string; // Prop para saber quem sou eu na conversa
+    onBack: () => void;
+    currentUser: string;
 }
 
 export function ChatArea({ token, activeChat, messages, currentChatId, onBack, currentUser }: ChatAreaProps) {
     const [newMessage, setNewMessage] = useState('');
+    const [groupMembers, setGroupMembers] = useState<any[]>([]);
+    const [showGroupDetails, setShowGroupDetails] = useState(false);
+    const [inviteUserId, setInviteUserId] = useState('');
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
-
-    // Rola para o final automaticamente quando chega mensagem nova
+    // Rola para baixo automaticamente
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [messages, currentChatId]);
 
-    const cleanUUID = (id: string | null) => {
-        if (!id) return '';
-        // Remove qualquer caractere que não seja letra, número ou traço (limpa aspas, espaços, etc)
-        return id.replace(/["']/g, '');
-    };
+    // Verifica membros para saber se é grupo
+    useEffect(() => {
+        if (!currentChatId) return;
+        setShowGroupDetails(false); 
+        
+        const fetchMembers = async () => {
+            const cleanId = currentChatId.replace(/^"|"$/g, '').replace(/["']/g, '');
+            try {
+                const response = await fetch(`http://localhost:8080/api/chat/${cleanId}/participants`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (response.ok) {
+                    const data = await response.json();
+                    setGroupMembers(data);
+                } else {
+                    setGroupMembers([]);
+                }
+            } catch {
+                setGroupMembers([]);
+            }
+        };
+        fetchMembers();
+    }, [currentChatId, token]);
 
     const sendMessage = async () => {
         if (!newMessage.trim() || !currentChatId) return;
-
-        // Limpa de forma agressiva (remove qualquer aspa, inclusive do início e fim)
         const cleanId = currentChatId.replace(/^"|"$/g, '').replace(/["']/g, '');
+
+        const messageToSend = newMessage;
+        setNewMessage(''); // Limpa o input instantaneamente para dar sensação de agilidade
 
         try {
             await fetch(`http://localhost:8080/api/chat/${cleanId}/messages`, {
                 method: 'POST',
                 headers: {
-                    'Authorization': `Bearer ${localStorage.getItem('token')}`,
+                    'Authorization': `Bearer ${token}`,
                     'Content-Type': 'application/json'
                 },
-                body: JSON.stringify({ content: newMessage })
+                body: JSON.stringify({ content: messageToSend })
             });
-            setNewMessage('');
         } catch (error) {
             console.error("Erro ao enviar mensagem", error);
         }
     };
 
-    // Estado de "Nenhum chat selecionado"
+    const handleSendInvite = async () => {
+        if (!inviteUserId.trim() || !currentChatId) return;
+        const cleanId = currentChatId.replace(/^"|"$/g, '').replace(/["']/g, '');
+        
+        try {
+            const response = await fetch(`http://localhost:8080/api/groups/${cleanId}/invites`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ friendId: inviteUserId })
+            });
+
+            if (response.ok) {
+                alert("Convite enviado com sucesso!");
+                setInviteUserId('');
+            } else {
+                alert("Falha ao enviar convite.");
+            }
+        } catch (error) {
+            console.error("Erro ao enviar convite", error);
+        }
+    };
+
     if (!currentChatId) {
         return (
             <div className="empty-chat hidden-on-mobile">
@@ -62,10 +106,8 @@ export function ChatArea({ token, activeChat, messages, currentChatId, onBack, c
     }
 
     return (
-        <div className="chat-area">
-            {/* CABEÇALHO DO CHAT */}
+        <div className="chat-area" style={{ position: 'relative' }}>
             <div className="chat-header">
-                {/* Este botão só aparece no celular (veja o CSS abaixo) */}
                 <button className="back-btn" onClick={onBack} aria-label="Voltar">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <line x1="19" y1="12" x2="5" y2="12"></line>
@@ -75,16 +117,48 @@ export function ChatArea({ token, activeChat, messages, currentChatId, onBack, c
 
                 <div className="chat-header-info">
                     <div className="avatar-small">
-                        {activeChat?.name?.charAt(0).toUpperCase()}
+                        {activeChat?.name ? activeChat.name.charAt(0).toUpperCase() : 'U'}
                     </div>
                     <div className="chat-header-details">
-                        <h4>{activeChat?.name}</h4>
+                        <h4>{activeChat?.name || 'Carregando...'}</h4>
                         <span className="status-text online">Online</span>
                     </div>
                 </div>
+
+                {groupMembers.length > 2 && (
+                    <button 
+                        onClick={() => setShowGroupDetails(!showGroupDetails)} 
+                        style={{ marginLeft: 'auto', background: 'none', border: 'none', color: 'var(--text-primary)', cursor: 'pointer' }}
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                    </button>
+                )}
             </div>
 
-            {/* ÁREA DE MENSAGENS */}
+            {showGroupDetails && (
+                <div style={{ position: 'absolute', top: '70px', right: '20px', background: 'var(--bg-surface)', padding: '15px', borderRadius: '8px', zIndex: 10, border: '1px solid var(--border-color)', width: '250px' }}>
+                    <h4 style={{ marginBottom: '10px' }}>Membros do Grupo</h4>
+                    <ul style={{ listStyle: 'none', padding: 0, marginBottom: '15px', maxHeight: '150px', overflowY: 'auto' }}>
+                        {groupMembers.map(m => (
+                            <li key={m.id} style={{ fontSize: '14px', padding: '5px 0', borderBottom: '1px solid var(--border-color)' }}>
+                                {m.username} ({m.role})
+                            </li>
+                        ))}
+                    </ul>
+                    <h4 style={{ marginBottom: '10px', fontSize: '14px' }}>Convidar Usuário (ID)</h4>
+                    <div style={{ display: 'flex', gap: '5px' }}>
+                        <input 
+                            type="text" 
+                            placeholder="ID do amigo" 
+                            style={{ width: '100%', padding: '5px', borderRadius: '4px', border: '1px solid var(--border-color)', background: 'var(--bg-base)', color: 'white' }}
+                            value={inviteUserId}
+                            onChange={(e) => setInviteUserId(e.target.value)}
+                        />
+                        <button onClick={handleSendInvite} style={{ padding: '5px 10px', background: 'var(--accent-blue)', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>Add</button>
+                    </div>
+                </div>
+            )}
+
             <div className="messages-container">
                 {messages.length === 0 && (
                     <div className="no-messages">
@@ -93,14 +167,22 @@ export function ChatArea({ token, activeChat, messages, currentChatId, onBack, c
                 )}
 
                 {messages.map((msg, index) => {
-                    // Verifica se a mensagem é minha ou da outra pessoa
-                    const isMe = msg.remetente === currentUser;
+                    // BLINDAGEM TOTAL DO REMETENTE:
+                    // Procura em todas as chaves possíveis que o seu MessageResponseDTO do Java possa ter gerado
+                    const msgSender = msg.sender || msg.remetente || msg.username || msg.senderUsername || '';
+                    
+                    // BLINDAGEM TOTAL DO CONTEÚDO:
+                    const msgContent = msg.content || msg.texto || msg.message || '';
+                    
+                    // COMPARAÇÃO SEGURA: Ignora maiúsculas/minúsculas e espaços em branco
+                    const isMe = msgSender.trim().toLowerCase() === currentUser.trim().toLowerCase();
 
                     return (
                         <div key={index} className={`message-wrapper ${isMe ? 'sent' : 'received'}`}>
                             <div className="message-bubble">
-                                {!isMe && <strong className="sender-name">{msg.remetente}</strong>}
-                                <p className="message-text">{msg.texto}</p>
+                                {/* Só renderiza o nome se NÃO for você e se o nome não for vazio */}
+                                {!isMe && msgSender && <strong className="sender-name">{msgSender}</strong>}
+                                <p className="message-text">{msgContent}</p>
                             </div>
                         </div>
                     );
@@ -108,7 +190,6 @@ export function ChatArea({ token, activeChat, messages, currentChatId, onBack, c
                 <div ref={messagesEndRef} />
             </div>
 
-            {/* ÁREA DE DIGITAÇÃO */}
             <div className="input-area">
                 <input
                     type="text"

@@ -1,118 +1,70 @@
-/* =========================================
-   MOBILE TOPBAR (Escondido no PC)
-   ========================================= */
-.mobile-topbar {
-  display: none; /* Escondido por padrão */
-  align-items: center;
-  gap: 16px;
-  height: 60px;
-  padding: 0 16px;
-  background-color: var(--bg-surface);
-  border-bottom: 1px solid var(--border-color);
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-  color: var(--text-primary);
-  z-index: 40;
-}
+/* src/components/Navigation/MainNavigation.css */
 
-.hamburger-btn {
-  background: none;
-  border: none;
-  color: var(--text-primary);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  padding: 4px;
-}
-
-.mobile-brand {
-  font-size: 1.25rem;
-  font-weight: 800;
-  margin: 0;
-  color: var(--accent-blue);
-}
-
-/* =========================================
-   NAVEGAÇÃO LATERAL (PC)
-   ========================================= */
 .main-navigation {
-  width: 240px;
-  height: 100vh;
+  width: 260px;
   background-color: var(--bg-surface);
   border-right: 1px solid var(--border-color);
   display: flex;
   flex-direction: column;
+  height: 100%;
   transition: transform 0.3s ease;
-  flex-shrink: 0;
-  z-index: 50;
+  z-index: 20;
 }
 
-/* Logo no PC */
 .nav-brand-desktop {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   padding: 24px 20px;
   color: var(--text-primary);
 }
 
-.nav-brand-desktop .brand-icon {
-  width: 24px;
-  height: 24px;
+.brand-icon {
+  width: 28px;
+  height: 28px;
   color: var(--accent-blue);
 }
 
-.nav-brand-desktop h2 {
-  font-size: 1.25rem;
-  font-weight: 800;
-  margin: 0;
-}
-
-/* Perfil Estilo SaaS Centralizado */
 .nav-profile {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  padding: 20px;
-  border-bottom: 1px solid var(--border-color);
-  margin-bottom: 16px;
+  gap: 12px;
+  padding: 16px 20px;
+  margin: 0 12px 24px;
+  background-color: var(--bg-base);
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
 }
 
 .profile-avatar {
-  width: 64px;
-  height: 64px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--accent-blue), #60A5FA);
-  color: white;
+  background-color: var(--accent-blue);
+  color: #fff;
   display: flex;
-  justify-content: center;
   align-items: center;
-  font-size: 1.5rem;
-  font-weight: bold;
-  margin-bottom: 12px;
-  box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3);
+  justify-content: center;
+  font-weight: 600;
+  font-size: 1.1rem;
 }
 
 .profile-name {
   display: flex;
   align-items: center;
-  gap: 6px;
-  color: var(--text-primary);
-  font-weight: 600;
-  font-size: 0.95rem;
-  cursor: pointer;
-}
-
-.profile-name svg {
-  color: var(--text-secondary);
-}
-
-/* Links */
-.nav-links {
+  justify-content: space-between;
   flex: 1;
+  color: var(--text-primary);
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+
+.nav-links {
   display: flex;
   flex-direction: column;
   gap: 8px;
   padding: 0 12px;
+  flex: 1;
 }
 
 .nav-item {
@@ -127,8 +79,8 @@
   font-size: 0.95rem;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s ease;
-  position: relative;
+  transition: all 0.2s;
+  text-align: left;
 }
 
 .nav-item:hover {
@@ -136,98 +88,104 @@
   color: var(--text-primary);
 }
 
-/* O Destaque da Aba Ativa (Com Bordinha azul) */
 .nav-item.active {
   background-color: rgba(59, 130, 246, 0.1);
   color: var(--accent-blue);
-  font-weight: 600;
 }
 
-.nav-item.active::before {
-  content: '';
-  position: absolute;
-  left: -12px; /* Grudado na borda esquerda do menu */
-  top: 10%;
-  height: 80%;
-  width: 4px;
-  background-color: var(--accent-blue);
-  border-radius: 0 4px 4px 0;
-}
-
-/* Botão de Fechar e Overlay (Mobile) */
-.close-mobile-btn { display: none; }
-.mobile-overlay { display: none; }
-
-/* Rodapé */
 .nav-footer {
-  padding: 16px;
+  padding: 20px;
   border-top: 1px solid var(--border-color);
 }
 
 .nav-logout-btn {
   display: flex;
   align-items: center;
-  gap: 12px;
+  justify-content: center;
+  gap: 8px;
   width: 100%;
-  padding: 12px 16px;
-  background: transparent;
-  border: none;
+  padding: 12px;
+  background-color: transparent;
+  color: var(--danger);
+  border: 1px solid rgba(239, 68, 68, 0.3);
   border-radius: 8px;
-  color: var(--text-secondary);
   font-size: 0.95rem;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.2s;
 }
 
 .nav-logout-btn:hover {
   background-color: rgba(239, 68, 68, 0.1);
-  color: var(--danger);
 }
 
-/* =========================================
-   RESPONSIVIDADE (CELULAR)
-   ========================================= */
+/* --- MOBILE STYLES --- */
+.mobile-topbar {
+  display: none;
+  align-items: center;
+  height: 60px;
+  padding: 0 16px;
+  background-color: var(--bg-surface);
+  border-bottom: 1px solid var(--border-color);
+  width: 100%;
+}
+
+.hamburger-btn, .close-mobile-btn {
+  background: none;
+  border: none;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.close-mobile-btn {
+  display: none;
+  position: absolute;
+  top: 20px;
+  right: 20px;
+}
+
+.mobile-brand {
+  margin-left: 16px;
+  font-size: 1.2rem;
+  color: var(--text-primary);
+}
+
+.mobile-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 15;
+}
+
 @media (max-width: 768px) {
   .mobile-topbar {
-    display: flex; /* Mostra o Header com Hamburger */
+    display: flex;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 10;
   }
 
   .main-navigation {
     position: fixed;
+    left: -260px;
     top: 0;
-    left: 0;
-    transform: translateX(-100%); /* Esconde fora da tela */
-    box-shadow: 4px 0 15px rgba(0,0,0,0.5);
   }
 
   .main-navigation.open {
-    transform: translateX(0); /* Desliza pra dentro */
+    left: 0;
   }
 
   .close-mobile-btn {
     display: block;
-    position: absolute;
-    top: 16px;
-    right: 16px;
-    background: transparent;
-    border: none;
-    color: var(--text-secondary);
-    cursor: pointer;
   }
 
   .mobile-overlay {
     display: block;
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background: rgba(0,0,0,0.5);
-    z-index: 45;
   }
 
-  .nav-brand-desktop {
-    display: none; /* Esconde a logo grande no menu mobile */
+  .nav-brand-desktop h2 {
+    display: none;
   }
 }

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 import { MainNavigation } from '../../components/Navigation/MainNavigation';
@@ -13,12 +13,9 @@ export function Dashboard() {
     let username = "Usuário";
 
     const [activeTab, setActiveTab] = useState<'conversas' | 'grupos'>('conversas');
-
     const [activeChats, setActiveChats] = useState<any[]>([]);
     const [currentChatId, setCurrentChatId] = useState<string | null>(null);
     const [messages, setMessages] = useState<Record<string, any[]>>({});
-
-    console.log("Token sendo enviado:", localStorage.getItem('token'));
 
     if (token) {
         try {
@@ -29,41 +26,58 @@ export function Dashboard() {
         }
     }
 
-    const cleanUUID = (id: string | null) => {
-        if (!id) return '';
-        // Remove qualquer caractere que não seja letra, número ou traço (limpa aspas, espaços, etc)
-        return id.replace(/["']/g, '');
-    };
+    const fetchMyChats = useCallback(async () => {
+        if (!token) return;
+        try {
+            const response = await fetch('http://localhost:8080/api/chat/my-chats', {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                setActiveChats(data);
+            }
+        } catch (error) {
+            console.error("Erro ao buscar chats:", error);
+        }
+    }, [token]);
 
     useEffect(() => {
-        const fetchMyChats = async () => {
-            const token = localStorage.getItem('token');
-            if (!token) return;
+        fetchMyChats();
+    }, [fetchMyChats]);
 
+    // NOVO: Busca o histórico de mensagens SEMPRE que você troca de chat
+    useEffect(() => {
+        if (!currentChatId || !token) return;
+
+        const fetchHistory = async () => {
             try {
-                const response = await fetch('http://localhost:8080/api/chat/my-chats', {
-                    method: 'GET',
-                    headers: {
-                        'Authorization': 'Bearer ' + localStorage.getItem('token'),
-                        'Accept': 'application/json',
-                        'Content-Type': 'application/json'
-                    }
+                const cleanId = currentChatId.replace(/["']/g, '');
+                const response = await fetch(`http://localhost:8080/api/chat/${cleanId}/messages`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
                 });
 
                 if (response.ok) {
                     const data = await response.json();
-                    setActiveChats(data);
-                } else {
-                    console.error("Erro ao buscar chats. Status:", response.status);
+                    setMessages(prev => ({
+                        ...prev,
+                        [currentChatId]: data // Atualiza com os dados reais do banco
+                    }));
                 }
             } catch (error) {
-                console.error("Erro na requisição:", error);
+                console.error("Erro ao buscar histórico:", error);
             }
         };
 
-        fetchMyChats();
-    }, [token]);
+        fetchHistory();
+    }, [currentChatId, token]);
 
+    // Conexão SSE
     useEffect(() => {
         if (!token) {
             navigate('/login');
@@ -73,8 +87,16 @@ export function Dashboard() {
         const connectSSE = () => {
             fetchEventSource('http://localhost:8080/api/chat/subscribe', {
                 headers: { 'Authorization': `Bearer ${token}` },
-                // A biblioteca tenta reconectar sozinha automaticamente em caso de queda!
+                onopen(res) {
+                    if (res.ok && res.status === 200) {
+                        console.log("🔥 SSE Conectado com Sucesso!");
+                    } else {
+                        console.error("Falha ao conectar SSE", res.status);
+                    }
+                    return Promise.resolve();
+                },
                 onmessage(ev) {
+                    console.log("📩 EVENTO SSE RECEBIDO:", ev);
                     if (ev.event === 'nova-mensagem') {
                         const data = JSON.parse(ev.data);
                         setMessages(prev => ({
@@ -84,12 +106,10 @@ export function Dashboard() {
                     }
                 },
                 onerror(err) {
+                    console.error("Erro na conexão SSE:", err);
                     if (err.status === 403) {
-                        console.error("Token expirou! Deslogando usuário...");
                         localStorage.removeItem('token');
-                        window.location.href = '/login'; // Força o redirecionamento
-                    } else {
-                        console.error("Erro na conexão SSE, tentando reconectar...", err);
+                        window.location.href = '/login';
                     }
                 }
             });
@@ -107,11 +127,9 @@ export function Dashboard() {
 
             if (response.ok) {
                 const chatId = await response.text();
-
-                if (!activeChats.find(chat => chat.chatId === chatId)) {
-                    setActiveChats(prev => [...prev, { chatId, name: friend.username }]);
-                }
-                setCurrentChatId(chatId);
+                const cleanId = chatId.replace(/["']/g, '');
+                await fetchMyChats(); 
+                setCurrentChatId(cleanId);
             }
         } catch (error) {
             console.error("Erro ao iniciar conversa", error);
@@ -135,23 +153,23 @@ export function Dashboard() {
             />
 
             <div className="content-layout">
-                {/* O Sidebar já tem a lógica hidden-on-mobile */}
                 <Sidebar
-                    token={token || ''}
+                    token={token}
                     activeChats={activeChats}
                     currentChatId={currentChatId}
                     onSelectChat={setCurrentChatId}
                     onStartConversation={handleStartConversation}
+                    activeTab={activeTab}
+                    onRefreshChats={fetchMyChats} 
                 />
 
-                {/* A ChatArea só é visível se currentChatId existir no mobile */}
                 <div className={`chat-wrapper ${currentChatId ? 'is-active' : ''}`}>
                     <ChatArea
-                        token={token || ''}
+                        token={token}
                         currentChatId={currentChatId}
                         activeChat={activeChats.find(c => c.chatId === currentChatId)}
                         messages={messages[currentChatId || ''] || []}
-                        onBack={() => setCurrentChatId(null)} // RESET: Volta para a lista
+                        onBack={() => setCurrentChatId(null)}
                         currentUser={username}
                     />
                 </div>

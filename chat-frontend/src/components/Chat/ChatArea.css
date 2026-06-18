@@ -1,10 +1,9 @@
 .chat-area {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    background-color: var(--bg-base);
-    /* Fundo Escuro */
-    height: 100%;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background-color: var(--bg-base);
 }
 
 /* =========================================
@@ -233,17 +232,29 @@
 }
 
 @media (max-width: 768px) {
-  .back-btn {
-    display: flex !important; /* Força aparecer apenas no mobile */
-    margin-right: 10px;
+  .empty-chat.hidden-on-mobile {
+    display: none; /* A mensagem "Selecione um usuário" não faz sentido no mobile, pois a tela do chat só abre quando já selecionou. */
   }
-  
-  /* Esconde o ChatArea quando não houver chat aberto no celular */
-  .chat-area:not(.active-chat) {
-     display: none;
+
+  .chat-header {
+    /* Adiciona padding no topo para afastar da borda/notch do celular */
+    padding-top: 24px; 
+    padding-left: 12px;
+  }
+
+  .back-btn {
+    display: block; /* Botão de voltar OBRIGATÓRIO no mobile para fechar o chat */
+  }
+
+  .messages-container {
+    padding: 16px;
+  }
+
+  .input-area {
+    padding: 12px 16px;
+    padding-bottom: 24px; /* Margem de respiro para o teclado do iOS/Android */
   }
 }
-
 .back-btn {
   display: none; /* Escondido por padrão (Desktop) */
   background: transparent;

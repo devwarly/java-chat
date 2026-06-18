@@ -1,6 +1,7 @@
 package com.projeto.chat.controller;
 
 import com.projeto.chat.dto.ChatSummaryDTO;
+import com.projeto.chat.dto.GroupMemberDTO;
 import com.projeto.chat.dto.MessageRequestDTO;
 import com.projeto.chat.dto.MessageResponseDTO;
 import com.projeto.chat.entities.User;
@@ -57,5 +58,10 @@ public class ChatController {
     @GetMapping("/my-chats")
     public ResponseEntity<List<ChatSummaryDTO>> getMyChats() {
         return ResponseEntity.ok(chatService.getMyChats());
+    }
+
+    @GetMapping("/{chatId}/participants")
+    public ResponseEntity<List<GroupMemberDTO>> getChatParticipants(@PathVariable UUID chatId) {
+        return ResponseEntity.ok(chatService.getChatParticipants(chatId));
     }
 }
