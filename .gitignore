@@ -1,0 +1,28 @@
+# --- Arquivos de Sistema e OS ---
+.DS_Store
+Thumbs.db
+.directory
+*.log
+
+# --- IDEs ---
+.idea/
+.vscode/
+*.iml
+
+# --- Java / Maven / Spring Boot ---
+chat-sse-java/target/
+chat-sse-java/.mvn/wrapper/
+chat-sse-java/out/
+chat-sse-java/*.jar
+chat-sse-java/*.war
+chat-sse-java/*.tmp
+chat-sse-java/logs/
+
+# --- Frontend / React / Vite / npm ---
+chat-frontend/node_modules/
+chat-frontend/dist/
+chat-frontend/.vite/
+chat-frontend/*.local
+chat-frontend/build/
+chat-frontend/.env.local
+chat-frontend/.env.*.local
