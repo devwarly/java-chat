@@ -58,9 +58,16 @@ export function ConversasList({ token, activeChats, currentChatId, onSelectChat,
                         {searchResults.map(user => (
                             <div key={user.id} className="user-card">
                                 <div className="user-info">
-                                    <div className="avatar-small">{user.username ? user.username.charAt(0).toUpperCase() : 'U'}</div>
+                                    <div className="avatar-small" style={{ padding: 0, overflow: 'hidden' }}>
+                                        {user.avatarUrl ? (
+                                            <img src={user.avatarUrl} alt="avatar" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                                        ) : (
+                                            user.username ? user.username.charAt(0).toUpperCase() : 'U'
+                                        )}
+                                    </div>
                                     <div className="user-details">
                                         <span className="user-name">{user.username}</span>
+                                        <span className="status-text offline"><span className="status-dot offline"></span> Offline</span>
                                     </div>
                                 </div>
                                 <button onClick={() => handleStartChat(user)} className="chat-btn">Conversar</button>
@@ -74,7 +81,13 @@ export function ConversasList({ token, activeChats, currentChatId, onSelectChat,
                         {activeChats.map((chat, index) => (
                             <div key={`${chat.chatId}-${index}`} className={`user-card clickable ${currentChatId === chat.chatId ? 'active' : ''}`} onClick={() => onSelectChat(chat.chatId)}>
                                 <div className="user-info">
-                                    <div className="avatar-small">{chat.name ? chat.name.charAt(0).toUpperCase() : 'U'}</div>
+                                    <div className="avatar-small" style={{ padding: 0, overflow: 'hidden' }}>
+                                        {chat.avatarUrl ? (
+                                            <img src={chat.avatarUrl} alt="avatar" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                                        ) : (
+                                            chat.name ? chat.name.charAt(0).toUpperCase() : 'U'
+                                        )}
+                                    </div>
                                     <div className="user-details">
                                         <span className="user-name">{chat.name}</span>
                                         <span className="status-text online"><span className="status-dot online"></span> Online</span>

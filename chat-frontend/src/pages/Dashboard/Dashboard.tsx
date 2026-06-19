@@ -51,7 +51,7 @@ export function Dashboard() {
         fetchMyChats();
     }, [fetchMyChats]);
 
-    // NOVO: Busca o histórico de mensagens SEMPRE que você troca de chat
+    // BUSCA O HISTÓRICO DO BANCO DE DADOS
     useEffect(() => {
         if (!currentChatId || !token) return;
 
@@ -66,7 +66,7 @@ export function Dashboard() {
                     const data = await response.json();
                     setMessages(prev => ({
                         ...prev,
-                        [currentChatId]: data // Atualiza com os dados reais do banco
+                        [cleanId]: data // Salva usando a chave limpa
                     }));
                 }
             } catch (error) {
@@ -77,7 +77,7 @@ export function Dashboard() {
         fetchHistory();
     }, [currentChatId, token]);
 
-    // Conexão SSE
+    // CONEXÃO SSE (TEMPO REAL)
     useEffect(() => {
         if (!token) {
             navigate('/login');
@@ -92,30 +92,36 @@ export function Dashboard() {
                         console.log("🔥 SSE Conectado com Sucesso!");
                         return Promise.resolve();
                     } else if (res.status === 403 || res.status === 401) {
-                        // Se o token expirou ou o banco resetou, desloga na hora!
-                        console.error("Falha de Autenticação (403/401). Deslogando...");
+                        console.error("Token expirado, deslogando...");
                         localStorage.removeItem('token');
                         window.location.href = '/login';
                         throw new Error("Não autorizado");
-                    } else {
-                        console.error("Falha ao conectar SSE", res.status);
-                        throw new Error(`Erro na conexão: ${res.status}`);
                     }
+                    throw new Error(`Erro: ${res.status}`);
                 },
                 onmessage(ev) {
-                    console.log("📩 EVENTO SSE RECEBIDO:", ev);
                     if (ev.event === 'nova-mensagem') {
                         const data = JSON.parse(ev.data);
+                        
+                        // 1. Limpa o ID que vem do servidor para ter certeza que bate com o currentChatId
+                        const cleanChatId = data.chatId.replace(/["']/g, '');
+
+                        // 2. Injeta a data/hora atual, já que o evento SSE não manda a hora do banco
+                        const newMessage = {
+                            ...data,
+                            shippingDate: new Date().toISOString() 
+                        };
+
+                        // 3. Atualiza o estado da tela instantaneamente
                         setMessages(prev => ({
                             ...prev,
-                            [data.chatId]: [...(prev[data.chatId] || []), data]
+                            [cleanChatId]: [...(prev[cleanChatId] || []), newMessage]
                         }));
                     }
                 },
                 onerror(err) {
                     console.error("Erro na conexão SSE:", err);
-                    // Lança o erro para a biblioteca tentar reconectar se for erro de rede normal
-                    throw err; 
+                    throw err;
                 }
             });
         };
@@ -148,6 +154,9 @@ export function Dashboard() {
 
     if (!token) return null;
 
+    // Garante que a interface sempre use um ID sem aspas paras as comparações
+    const cleanCurrentId = currentChatId ? currentChatId.replace(/["']/g, '') : '';
+
     return (
         <div className="app-layout">
             <MainNavigation
@@ -161,7 +170,7 @@ export function Dashboard() {
                 <Sidebar
                     token={token}
                     activeChats={activeChats}
-                    currentChatId={currentChatId}
+                    currentChatId={cleanCurrentId}
                     onSelectChat={setCurrentChatId}
                     onStartConversation={handleStartConversation}
                     activeTab={activeTab}
@@ -171,9 +180,10 @@ export function Dashboard() {
                 <div className={`chat-wrapper ${currentChatId ? 'is-active' : ''}`}>
                     <ChatArea
                         token={token}
-                        currentChatId={currentChatId}
-                        activeChat={activeChats.find(c => c.chatId === currentChatId)}
-                        messages={messages[currentChatId || ''] || []}
+                        currentChatId={cleanCurrentId}
+                        // Procura o chat ativo ignorando possíveis aspas no ID que veio da API de listas
+                        activeChat={activeChats.find(c => c.chatId.replace(/["']/g, '') === cleanCurrentId)}
+                        messages={messages[cleanCurrentId] || []}
                         onBack={() => setCurrentChatId(null)}
                         currentUser={username}
                     />

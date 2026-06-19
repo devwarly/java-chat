@@ -33,7 +33,6 @@ public class MessageService {
 
     public SseEmitter conectarCliente(String id) {
         SseEmitter clienteAntigo = clientesConectados.get(id);
-        // TODO validar de alguma forma se o cliente ainda ta conectado
         if(clienteAntigo != null) {
             // clienteAntigo.complete();
         }
@@ -41,11 +40,11 @@ public class MessageService {
         SseEmitter novoCliente = new SseEmitter(86400000L);
         clientesConectados.put(id, novoCliente);
 
-        // TODO melhorar depois
+
         String idMsg = UUIDv7.randomUUID().toString();
         SseEmitter.SseEventBuilder evento = SseEmitter.event()
                 .data("conectado")
-                .id(idMsg) // checar se precisa fazer auto incremento
+                .id(idMsg)
                 .name("chat");
 
         try {
@@ -58,8 +57,6 @@ public class MessageService {
 
 
     public void sendMessage(UUID chatId, User remetente, String conteudo) {
-
-        // buscar o chat no banco de dados
         Chat chat = chatRepository.findById(chatId)
                 .orElseThrow(() -> new IllegalArgumentException("Chat não encontrado!"));
 
@@ -76,7 +73,6 @@ public class MessageService {
         SseEmitter.SseEventBuilder event = SseEmitter.event()
                 .id(idMessage)
                 .name("nova-mensagem")
-                // Note as aspas escapadas corretamente e a estrutura JSON válida
                 .data("{\"chatId\": \"" + chatId + "\", \"remetente\": \"" + remetente.getUsername() + "\", \"texto\": \"" + conteudo + "\"}");
 
         List<ChatParticipant> participants = chatParticipantRepository.findByChatId(chatId);

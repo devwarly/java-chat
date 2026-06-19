@@ -1,9 +1,6 @@
 package com.projeto.chat.controller;
 
-import com.projeto.chat.dto.CreateGroupRequestDTO;
-import com.projeto.chat.dto.GroupMemberDTO;
-import com.projeto.chat.dto.GroupResponseDTO;
-import com.projeto.chat.dto.InviteRequestDTO;
+import com.projeto.chat.dto.*;
 import com.projeto.chat.service.GroupService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -36,9 +33,7 @@ public class GroupController {
 
     @PostMapping("/{chatId}/invites")
     public ResponseEntity<Void> sendInvite(@PathVariable UUID chatId, @RequestBody InviteRequestDTO inviteRequestDTO) {
-        // Agora repassamos o chatId para o Service
-        groupService.sendInvite(chatId, inviteRequestDTO.friendId());
-
+        groupService.sendInvite(chatId, inviteRequestDTO.username());
         return ResponseEntity.ok().build();
     }
 
@@ -52,6 +47,18 @@ public class GroupController {
     @PostMapping("/invites/{inviteId}/accept")
     public ResponseEntity<Void> acceptInvite(@PathVariable UUID inviteId) {
         groupService.acceptInvite(inviteId);
+        return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/invites/pending")
+    public ResponseEntity<List<InviteResponseDTO>> getPendingInvites() {
+        return ResponseEntity.ok(groupService.getPendingInvites());
+    }
+
+    // Rota para rejeitar o convite
+    @PostMapping("/invites/{inviteId}/reject")
+    public ResponseEntity<Void> rejectInvite(@PathVariable UUID inviteId) {
+        groupService.rejectInvite(inviteId);
         return ResponseEntity.ok().build();
     }
 }

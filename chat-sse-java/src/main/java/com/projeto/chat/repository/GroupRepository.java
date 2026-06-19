@@ -16,4 +16,5 @@ public interface GroupRepository extends JpaRepository<Group, UUID> {
     Optional<Group> findByInviteCode(String inviteCode);
 
     boolean existsByInviteCode(String inviteCode);
+
 }

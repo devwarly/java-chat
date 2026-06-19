@@ -5,7 +5,7 @@ import java.util.UUID;
 public record ChatSummaryDTO(
         UUID chatId,
         String name,
-        String avatar,
+        String avatarUrl,
         boolean isGroup,
         String inviteCode
 ){}

@@ -286,3 +286,72 @@
     background-color: var(--bg-surface-hover);
     color: var(--text-primary);
 }
+
+/* Notificações de Convites (GroupsList) */
+.invites-section {
+    margin-bottom: 8px;
+}
+
+.invite-card {
+    background-color: var(--bg-surface);
+    border: 1px dashed var(--accent-blue);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.invite-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.invite-details {
+    display: flex;
+    flex-direction: column;
+}
+
+.invite-group-name {
+    color: var(--text-primary);
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.invite-sender {
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+}
+
+.invite-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.invite-btn {
+    flex: 1;
+    padding: 6px;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+
+.invite-btn.accept {
+    background-color: var(--accent-blue);
+    color: white;
+}
+
+.invite-btn.reject {
+    background-color: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+}
+
+.invite-btn:hover {
+    opacity: 0.8;
+}

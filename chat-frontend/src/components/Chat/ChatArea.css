@@ -262,3 +262,43 @@
   color: var(--text-primary);
   cursor: pointer;
 }
+
+.message-bubble {
+  max-width: 65%;
+  padding: 8px 12px;
+  border-radius: 12px;
+  position: relative;
+  word-wrap: break-word;
+  min-width: 80px; /* Dá espaço mínimo para caber a hora */
+}
+
+/* Container interno da mensagem para alinhar texto e hora lado a lado ou empilhados */
+.message-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.message-text {
+  font-size: 0.95rem;
+  line-height: 1.4;
+  margin: 0;
+}
+
+/* O estilo do horário */
+.message-time {
+  font-size: 0.65rem;
+  margin-top: 4px;
+  margin-bottom: -2px;
+  align-self: flex-end; /* Empurra a hora para a direita */
+  opacity: 0.8; /* Deixa a cor um pouco mais suave */
+}
+
+/* Cor da hora nas suas mensagens (fundo azul) */
+.sent .message-time {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* Cor da hora nas mensagens recebidas (fundo escuro/cinza) */
+.received .message-time {
+  color: var(--text-secondary);
+}

@@ -30,6 +30,7 @@ public class Group {
     @Column(unique = true)
     private String inviteCode;
 
+
     @PrePersist
     public void prePersist(){
         if (this.id == null){

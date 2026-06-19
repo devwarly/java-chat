@@ -23,6 +23,8 @@ public interface ChatParticipantRepository extends JpaRepository<ChatParticipant
 
     boolean existsByChatIdAndUserId(UUID chatId, UUID userId);
 
+    boolean existsByChatIdAndUserUsername(UUID chatId, String username);
+
     List<ChatParticipant> findByUserId(UUID userId);
 
 }

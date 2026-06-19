@@ -29,6 +29,9 @@ public class User {
     @Column(nullable = false)
     private String password;
 
+    @Column(name = "avatar")
+    private String avatarUrl;
+
     @PrePersist
     public void prePersist(){
         if (this.id == null){

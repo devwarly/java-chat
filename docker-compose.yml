@@ -1,0 +1,60 @@
+version: '3.8'
+
+services:
+  # 1. Banco de Dados PostgreSQL
+  postgres-db:
+    image: postgres:15-alpine
+    container_name: chat-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ChatConect54#$
+      POSTGRES_DB: postgres
+    ports:
+      - "6500:5432" # Mapeia a porta para você continuar acessando via DBeaver/PgAdmin no PC
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - chat-network
+
+  # 2. Backend Spring Boot
+  backend:
+    build:
+      context: ./chat-sse-java
+      dockerfile: Dockerfile
+    container_name: chat-backend
+    restart: always
+    ports:
+      - "8080:8080"
+    environment:
+      # O Spring Boot converte essas variáveis e ignora as do application.properties
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-db:5432/postgres
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: ChatConect54#$
+    depends_on:
+      - postgres-db
+    networks:
+      - chat-network
+
+  # 3. Frontend React/Vite (Nginx)
+  frontend:
+    build:
+      context: ./chat-frontend
+      dockerfile: Dockerfile
+    container_name: chat-frontend
+    restart: always
+    ports:
+      - "5173:80" # Expõe o Nginx na porta 5173 para o seu PC
+    depends_on:
+      - backend
+    networks:
+      - chat-network
+
+# Configuração da Rede Interna
+networks:
+  chat-network:
+    driver: bridge
+
+# Volume persistente para o Banco de Dados
+volumes:
+  pgdata:

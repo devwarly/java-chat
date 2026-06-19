@@ -2,6 +2,7 @@ package com.projeto.chat.service;
 
 import com.projeto.chat.dto.GroupMemberDTO;
 import com.projeto.chat.dto.GroupResponseDTO;
+import com.projeto.chat.dto.InviteResponseDTO;
 import com.projeto.chat.entities.*;
 import com.projeto.chat.entities.enums.ChatType;
 import com.projeto.chat.entities.enums.InviteStatus;
@@ -54,10 +55,9 @@ public class GroupService {
         boolean codigoExiste;
 
         do {
-            // Gera um código aleatório
-            newCode = UUIDv7.randomUUID().toString().substring(0, 6).toUpperCase();
+            String uuidFull = UUIDv7.randomUUID().toString();
+            newCode = uuidFull.substring(uuidFull.length() - 6).toUpperCase();
 
-            // Pergunta ao banco se esse código já está sendo usado por outro grupo
             codigoExiste = groupRepository.existsByInviteCode(newCode);
 
         } while (codigoExiste);
@@ -84,36 +84,31 @@ public class GroupService {
         chatParticipantRepository.save(chatParticipant);
     }
 
-    public void sendInvite(UUID chatId, UUID friendId){
+    public void sendInvite(UUID chatId, String usernameFriend){
         User me = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
 
-        // 1. MUDANÇA AQUI: Busca o grupo usando o ID do Chat
         Group group = groupRepository.findByChatId(chatId)
                 .orElseThrow(() -> new IllegalArgumentException("Grupo não encontrado para este chat"));
 
-        User friend = userRepository.findById(friendId)
+        User friend = userRepository.findByUsername(usernameFriend)
                 .orElseThrow(() -> new IllegalArgumentException("Usuário de destino não encontrado"));
-
-        // 2. Não precisa mais pegar o UUID chatId = group.getChat().getId() porque já o recebemos no parâmetro!
 
         boolean senderInGroup = chatParticipantRepository.existsByChatIdAndUserId(chatId, me.getId());
         if (!senderInGroup){
-            throw  new IllegalArgumentException("Você não tem permissão para convidar um novo usuário");
+            throw new IllegalArgumentException("Você não tem permissão para convidar um novo usuário");
         }
-
-        boolean friendInGroup = chatParticipantRepository.existsByChatIdAndUserId(chatId, friendId);
+        boolean friendInGroup = chatParticipantRepository.existsByChatIdAndUserId(chatId, friend.getId());
         if (friendInGroup){
             throw new IllegalArgumentException("Esse usuário já está no grupo");
         }
-
         boolean convitePendente = groupInviteRepository.existsByGroupIdAndUserSenderIdAndUserReceiverIdAndStatus(
                 group.getId(),
                 me.getId(),
-                friendId,
+                friend.getId(),
                 InviteStatus.PENDING
         );
 
-        if  (convitePendente){
+        if (convitePendente){
             throw new IllegalArgumentException("Um convite já foi enviado para esse usuário.");
         }
 
@@ -174,5 +169,37 @@ public class GroupService {
         chatParticipant.setRole(RoleParticipant.MEMBER);
         chatParticipantRepository.save(chatParticipant);
 
+    }
+
+    public List<InviteResponseDTO> getPendingInvites() {
+        User me = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+
+        List<GroupInvite> invites = groupInviteRepository.findByUserReceiverIdAndStatus(me.getId(), InviteStatus.PENDING);
+
+        return invites.stream()
+                .map(invite -> new InviteResponseDTO(
+                        invite.getId(),
+                        invite.getGroup().getName(),
+                        invite.getUserSender().getUsername()
+                ))
+                .toList();
+    }
+
+    public void rejectInvite(UUID inviteId) {
+        User me = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+
+        GroupInvite groupInvite = groupInviteRepository.findById(inviteId)
+                .orElseThrow(() -> new IllegalArgumentException("Convite não encontrado"));
+
+        if (!me.getId().equals(groupInvite.getUserReceiver().getId())) {
+            throw new IllegalArgumentException("Este convite não pertence a você");
+        }
+
+        if (groupInvite.getStatus() != InviteStatus.PENDING) {
+            throw new IllegalArgumentException("Este convite já foi processado");
+        }
+
+        groupInvite.setStatus(InviteStatus.REJECTED);
+        groupInviteRepository.save(groupInvite);
     }
 }

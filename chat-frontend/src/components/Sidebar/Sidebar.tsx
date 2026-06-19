@@ -14,7 +14,7 @@ interface SidebarProps {
 
 export function Sidebar({ token, activeChats, currentChatId, onSelectChat, onStartConversation, activeTab, onRefreshChats }: SidebarProps) {
     
-    // Separamos as listas usando o novo campo do Backend
+    // Separamos as listas usando o novo campo do Backend (isGroup)
     const conversas = activeChats.filter(c => !c.isGroup);
     const grupos = activeChats.filter(c => c.isGroup);
 

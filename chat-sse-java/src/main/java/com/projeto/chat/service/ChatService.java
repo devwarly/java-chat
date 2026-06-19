@@ -77,6 +77,7 @@ public class ChatService {
         return myChats.stream().map(p -> {
             Chat chat = p.getChat();
             String displayName;
+            String avatarUrl = "";
             boolean isGroup = chat.getType() == ChatType.GROUP;
             String inviteCode = "";
 
@@ -85,33 +86,36 @@ public class ChatService {
                 displayName = group != null ? group.getName() : "Grupo sem nome";
                 inviteCode = group != null ? group.getInviteCode() : "";
             } else {
-                displayName = chatParticipantRepository.findByChatId(chat.getId()).stream()
-                        .filter(part -> !part.getUser().getId().equals(me.getId()))
-                        .map(part -> part.getUser().getUsername())
+                User friend = chatParticipantRepository.findByChatId(chat.getId()).stream()
+                        .map(ChatParticipant::getUser)
+                        .filter(u -> !u.getId().equals(me.getId()))
                         .findFirst()
-                        .orElse("Conversa Direta");
+                        .orElse(null);
+
+                if (friend != null) {
+                    displayName = friend.getUsername();
+                    avatarUrl = friend.getAvatarUrl();
+                } else {
+                    displayName = "Conversa Direta";
+                }
             }
-            return new ChatSummaryDTO(chat.getId(), displayName, "", isGroup, inviteCode);
+            return new ChatSummaryDTO(chat.getId(), displayName, avatarUrl, isGroup, inviteCode);
         }).toList();
     }
 
     public List<GroupMemberDTO> getChatParticipants(UUID chatId) {
         User me = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
 
-        // Verifica se o chat existe
         Chat chat = chatRepository.findById(chatId)
                 .orElseThrow(() -> new IllegalArgumentException("Chat não encontrado"));
 
-        // Verifica se eu sou um participante desse chat
         boolean isParticipant = chatParticipantRepository.existsByChatIdAndUserId(chatId, me.getId());
         if (!isParticipant) {
             throw new IllegalArgumentException("Você não tem permissão para ver os membros deste chat.");
         }
-
-        // Busca todos os participantes
         List<ChatParticipant> participants = chatParticipantRepository.findByChatId(chatId);
 
-        // Converte para DTO
+
         return participants.stream()
                 .map(participant -> new GroupMemberDTO(
                         participant.getUser().getId(),

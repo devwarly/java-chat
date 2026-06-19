@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -20,7 +21,13 @@ public class UserService {
 
         return users.stream()
                 .limit(10) // Pega só os 10 primeiros
-                .map(user -> new UserResponseDTO(user.getId(), user.getUsername(), user.getEmail())) // Converte de User para DTO
-                .toList(); // Transforma de volta em Lista
+                .map(user -> new UserResponseDTO(user.getId(), user.getUsername(), user.getEmail(), user.getAvatarUrl()))
+                .toList();
+    }
+
+    public void updateAvatar(UUID userId, String avatarUrl) {
+        User user = userRepository.findById(userId).orElseThrow();
+        user.setAvatarUrl(avatarUrl);
+        userRepository.save(user);
     }
 }
