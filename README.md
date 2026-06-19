@@ -61,7 +61,7 @@ ENTRYPOINT ["java", "-jar", "app.jar"]
 #### Frontend (`/chat-frontend/Dockerfile`)
 
 ```dockerfile
-# Estágio 1: Build
+
 FROM node:20-alpine AS build
 WORKDIR /app
 COPY package*.json ./
@@ -69,14 +69,12 @@ RUN npm install
 COPY . .
 RUN npm run build
 
-# Estágio 2: Execução com configuração do Nginx
 FROM nginx:alpine
 
-# Copia os arquivos de build
+
 COPY --from=build /app/dist /usr/share/nginx/html
 
-# Copia um arquivo de configuração personalizado do Nginx
-# Vamos criar esse arquivo logo abaixo
+
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
 EXPOSE 80
